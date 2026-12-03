@@ -1,71 +1,83 @@
+-- ==========================================
+-- PROJETO: SISTEMA DE SAUDE
+-- ARQUIVO: script-dql.sql
+-- ==========================================
+
 USE sistema_saude;
 
 -- ==========================================
 -- INVESTIGAÇÃO PARA SANEAMENTO (UPDATES)
 -- ==========================================
 
--- 1. Pacientes com e-mail ausente ou endereco incompleto/de teste (2 registos na tabela paciente)
+-- 1. Paciente com e-mail ausente e endereco incompleto (1 registro na tabela paciente)
 SELECT id_paciente, nome, telefone, email, endereco, ativo
 FROM paciente
 WHERE email IS NULL OR CHAR_LENGTH(endereco) < 15;
 -- Resultado encontrado:
--- id_paciente = 1 | nome = 'Ana Beatriz Costa' | telefone = '(84) 99911-1006' | email = NULL | endereco = 'Rua A, 10' | ativo = 1
--- id_paciente = 2 | nome = 'Carlos Eduardo Lima' | telefone = '(84) 99999-0000' | email = 'teste.qa@email.com' | endereco = 'Rua Teste, 00' | ativo = 0
+-- | id_paciente | nome                | telefone        | email | endereco  | ativo |
+-- | 6           | Rafael Mendes Silva | (84) 99911-1006 | NULL  | Rua A, 10 | 1     |
 
--- 2. Consultas realizadas com valor_cobrado zerado (0.00) que precisam de faturamento registado (4 registos na tabela consulta)
+-- 2. Consultas realizadas com valor_cobrado zerado (0.00) que precisam de faturamento registrado (5 registros na tabela consulta)
 SELECT id_consulta, id_paciente, id_convenio, data_hora, status, motivo, valor_cobrado
 FROM consulta
 WHERE status = 'Realizada'
   AND valor_cobrado = 0.00
-  AND id_consulta IN (1, 2, 3, 4);
+  AND id_consulta IN (1, 2, 3, 4, 5);
 -- Resultado encontrado:
--- id_consulta = 1 | id_paciente = 1 | id_convenio = 1 | data_hora = '2026-10-06 08:00:00' | status = 'Realizada' | motivo = 'Consulta de rotina' | valor_cobrado = 0.00
--- id_consulta = 2 | id_paciente = 2 | id_convenio = 2 | data_hora = '2026-10-06 09:30:00' | status = 'Realizada' | motivo = 'Avaliacao cardiologica' | valor_cobrado = 0.00
--- id_consulta = 3 | id_paciente = 3 | id_convenio = 1 | data_hora = '2026-10-07 10:00:00' | status = 'Realizada' | motivo = 'Consulta pediatrica' | valor_cobrado = 0.00
--- id_consulta = 4 | id_paciente = 4 | id_convenio = 3 | data_hora = '2026-10-08 14:00:00' | status = 'Realizada' | motivo = 'Avaliacao dermatologica' | valor_cobrado = 0.00
+-- | id_consulta | id_paciente | id_convenio | data_hora           | status    | motivo                  | valor_cobrado |
+-- | 1           | 1           | 1           | 2026-10-06 08:00:00 | Realizada | Consulta de rotina      | 0.00          |
+-- | 2           | 2           | 2           | 2026-10-06 09:30:00 | Realizada | Avaliacao cardiologica  | 0.00          |
+-- | 3           | 3           | 1           | 2026-10-07 10:00:00 | Realizada | Consulta pediatrica     | 0.00          |
+-- | 4           | 4           | 3           | 2026-10-08 14:00:00 | Realizada | Avaliacao dermatologica | 0.00          |
+-- | 5           | 5           | 5           | 2026-10-09 15:00:00 | Realizada | Consulta ginecologica   | 0.00          |
 
--- 3. Consulta antiga com status 'Agendada' pendente de encerramento (1 registo na tabela consulta)
+-- 3. Consulta antiga com status 'Agendada' pendente de encerramento (1 registro na tabela consulta)
 SELECT id_consulta, id_paciente, data_hora, status, motivo, valor_cobrado
 FROM consulta
 WHERE status = 'Agendada'
   AND data_hora < '2026-10-05';
 -- Resultado encontrado:
--- id_consulta = 6 | id_paciente = 2 | data_hora = '2026-10-02 09:00:00' | status = 'Agendada' | motivo = 'Retorno clinico pendente' | valor_cobrado = 0.00
+-- | id_consulta | id_paciente | data_hora           | status   | motivo                    | valor_cobrado |
+-- | 6           | 2           | 2026-10-02 09:00:00 | Agendada | Retorno clinico pendente | 0.00          |
 
--- 4. Convenio privado a atualizar canal de atendimento (1 registo na tabela convenio)
+-- 4. Convenio privado a atualizar canal de atendimento (1 registro na tabela convenio)
 SELECT id_convenio, nome, tipo, telefone_contato, ativo
 FROM convenio
 WHERE nome = 'VidaPlena';
 -- Resultado encontrado:
--- id_convenio = 2 | nome = 'VidaPlena' | tipo = 'Privado' | telefone_contato = '(0800) 100-2001' | ativo = 1
+-- | id_convenio | nome      | tipo    | telefone_contato | ativo |
+-- | 2           | VidaPlena | Privado | (0800) 100-2001  | 1     |
+
 
 -- ==========================================
 -- INVESTIGAÇÃO PARA EXPURGO (DELETES)
 -- ==========================================
 
--- 1. Prontuario de teste vinculado a consulta de teste (tabela filha - 1o a excluir)
+-- 1. Verificacao de dependencias (Chaves Estrangeiras) vinculadas a consulta de teste
 SELECT pr.id_prontuario, pr.id_consulta, pr.queixa_principal, pr.diagnostico
 FROM prontuario pr
 WHERE pr.queixa_principal = 'Queixa teste';
--- Resultado encontrado:
--- id_prontuario = 6 | id_consulta = 8 | queixa_principal = 'Queixa teste' | diagnostico = 'Diagnostico teste'
+-- Resultado encontrado (Dependencia filha encontrada - 1o a excluir):
+-- | id_prontuario | id_consulta | queixa_principal | diagnostico       |
+-- | 6             | 8           | Queixa teste     | Diagnostico teste |
 
--- 2. Consulta de teste vinculada ao paciente de teste (tabela intermediaria - 2o a excluir)
+-- 2. Consulta de teste vinculada ao paciente de teste (id_paciente = 7)
 SELECT c.id_consulta, c.id_paciente, c.status, c.motivo
 FROM consulta c
 WHERE c.motivo = 'Teste de atendimento';
--- Resultado encontrado:
--- id_consulta = 8 | id_paciente = 2 | status = 'Realizada' | motivo = 'Teste de atendimento'
+-- Resultado encontrado (2o a excluir, apos remover id_prontuario = 6):
+-- | id_consulta | id_paciente | status    | motivo               |
+-- | 8           | 7           | Realizada | Teste de atendimento |
 
--- 3. Consulta cancelada sem prontuario vinculado (para expurgo)
-SELECT c.id_consulta, c.id_paciente, c.status, c.motivo, c.observacao_cancelamento
+-- 3. Consulta cancelada e verificacao de ausencia de prontuario vinculado
+SELECT c.id_consulta, c.id_paciente, c.status, c.motivo, c.observacao_cancelamento, pr.id_prontuario
 FROM consulta c
+LEFT JOIN prontuario pr ON c.id_consulta = pr.id_consulta
 WHERE c.status = 'Cancelada';
--- Resultado encontrado:
--- id_consulta = 7 | id_paciente = 4 | status = 'Cancelada' | motivo = 'Consulta cancelada por indisponibilidade' | observacao_cancelamento = 'Paciente desmarcou com antecedencia'
+-- Resultado encontrado (Sem dependencia filha - pode ser excluida diretamente):
+-- | id_consulta | id_paciente | status    | motivo                                   | observacao_cancelamento             | id_prontuario |
+-- | 7           | 4           | Cancelada | Consulta cancelada por indisponibilidade | Paciente desmarcou com antecedencia | NULL          |
 
-
-USE sistema_saude;
 
 -- ==========================================
 -- RELATORIOS ANALITICOS E GERENCIAIS (DQL)
@@ -74,7 +86,7 @@ USE sistema_saude;
 -- 3.1 - CRUZAMENTO COMPLETO
 -- Pergunta de negocio:
 -- Quais consultas foram realizadas, por quais medicos,
--- em quais unidades e com quais convenios?
+-- em quais unidades e com quais convenios (ordenadas da mais recente e maior valor)?
 
 SELECT
     c.id_consulta,
@@ -98,14 +110,20 @@ WHERE c.status = 'Realizada'
 ORDER BY c.data_hora DESC, c.valor_cobrado DESC;
 
 -- Resultado da consulta:
--- Preencher com o resultado real do MySQL Workbench.
+-- | id_consulta | data_hora           | paciente             | medico                | unidade_saude               | convenio               | motivo                    | valor_cobrado |
+-- | 5           | 2026-10-09 15:00:00 | Lucia Fernanda Souza | Dra. Camila Oliveira  | UPA Central                 | Atendimento Particular | Consulta ginecologica     | 250.00        |
+-- | 4           | 2026-10-08 14:00:00 | Joao Pedro Martins   | Dr. Ricardo Fernandes | UBS Alto do Sol             | SaudeMais              | Avaliacao dermatologica   | 150.00        |
+-- | 3           | 2026-10-07 10:00:00 | Mariana Alves Rocha  | Dr. Marcos Almeida    | Clinica Vida Nova           | SUS                    | Consulta pediatrica       | 90.00         |
+-- | 2           | 2026-10-06 09:30:00 | Carlos Eduardo Lima  | Dra. Paula Nascimento | Hospital Municipal Esperanca| VidaPlena              | Avaliacao cardiologica    | 180.00        |
+-- | 1           | 2026-10-06 08:00:00 | Ana Beatriz Costa    | Dra. Helena Ribeiro   | UBS Jardim das Flores       | SUS                    | Consulta de rotina        | 80.00         |
+-- | 6           | 2026-10-02 09:00:00 | Carlos Eduardo Lima  | Dra. Helena Ribeiro   | UBS Jardim das Flores       | VidaPlena              | Retorno clinico concluido | 120.00        |
 
 -- ==========================================
 
 -- 3.2 - RELATORIO DE OCIOSIDADE
 -- Pergunta de negocio:
--- Quais pacientes estao cadastrados, mas nunca
--- realizaram consultas no sistema?
+-- Quais pacientes estao cadastrados no sistema, mas nunca
+-- realizaram consultas ou tiveram prontuarios abertos?
 
 SELECT
     p.id_paciente,
@@ -122,14 +140,17 @@ WHERE c.id_consulta IS NULL
 ORDER BY p.nome ASC;
 
 -- Resultado da consulta:
--- Preencher com o resultado real do MySQL Workbench.
+-- | id_paciente | paciente              | telefone        | email                    | data_cadastro       |
+-- | 8           | Beatriz Nogueira Dias | (84) 99911-1008 | beatriz@email.com        | 2026-10-06 12:00:00 |
+-- | 7           | Paciente Teste QA     | (84) 99999-0000 | teste.qa@email.com       | 2026-10-05 11:00:00 |
+-- | 6           | Rafael Mendes Silva   | (84) 99911-1006 | rafael.mendes@email.com  | 2026-10-05 10:00:00 |
 
 -- ==========================================
 
 -- 3.3 - INDICADORES DE FATURAMENTO
 -- Pergunta de negocio:
--- Qual o faturamento e a quantidade de consultas
--- por convenio e unidade de saude?
+-- Qual o faturamento total, o ticket medio e a quantidade de consultas
+-- realizadas por convenio e unidade de saude?
 
 SELECT
     conv.nome AS convenio,
@@ -151,5 +172,11 @@ GROUP BY
 ORDER BY faturamento_total DESC;
 
 -- Resultado da consulta:
--- Preencher com o resultado real do MySQL Workbench.
+-- | convenio               | unidade_saude               | total_consultas | faturamento_total | ticket_medio |
+-- | Atendimento Particular | UPA Central                 | 1               | 250.00            | 250.00       |
+-- | VidaPlena              | Hospital Municipal Esperanca| 1               | 180.00            | 180.00       |
+-- | SaudeMais              | UBS Alto do Sol             | 1               | 150.00            | 150.00       |
+-- | VidaPlena              | UBS Jardim das Flores       | 1               | 120.00            | 120.00       |
+-- | SUS                    | Clinica Vida Nova           | 1               | 90.00             | 90.00        |
+-- | SUS                    | UBS Jardim das Flores       | 1               | 80.00             | 80.00        |
 
