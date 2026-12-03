@@ -10,7 +10,6 @@ CREATE DATABASE IF NOT EXISTS sistema_saude;
 USE sistema_saude;
 
 
-
 -- TABELA 1: UNIDADES DE SAUDE
 CREATE TABLE unidade_saude (
     id_unidade INT AUTO_INCREMENT,
@@ -163,7 +162,7 @@ ALTER TABLE paciente
 -- Regra de negocio: registra automaticamente quando o cadastro do paciente foi alterado por ultimo.
 ALTER TABLE paciente
     ADD COLUMN data_ultima_atualizacao TIMESTAMP NOT NULL
-    DEFAULT CURRENT_TIMESTAMP;
+    DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
 
 -- Regra de negocio: amplia o campo de endereco para suportar enderecos mais longos e completos sem truncar.
 ALTER TABLE paciente
