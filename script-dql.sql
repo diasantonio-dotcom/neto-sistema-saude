@@ -53,15 +53,15 @@ WHERE nome = 'VidaPlena';
 -- INVESTIGAÇÃO PARA EXPURGO (DELETES)
 -- ==========================================
 
--- 1. Verificacao de dependencias (Chaves Estrangeiras) vinculadas a consulta de teste
+-- 1. Verificacao de dependencias (Chaves Estrangeiras) vinculadas a consulta de teste (nivel 3 - tabela neta)
 SELECT pr.id_prontuario, pr.id_consulta, pr.queixa_principal, pr.diagnostico
 FROM prontuario pr
 WHERE pr.queixa_principal = 'Queixa teste';
--- Resultado encontrado (Dependencia filha encontrada - 1o a excluir):
+-- Resultado encontrado (Dependencia neta encontrada - 1o a excluir):
 -- | id_prontuario | id_consulta | queixa_principal | diagnostico       |
 -- | 6             | 8           | Queixa teste     | Diagnostico teste |
 
--- 2. Consulta de teste vinculada ao paciente de teste (id_paciente = 7)
+-- 2. Consulta de teste vinculada ao paciente de teste (nivel 2 - tabela filha)
 SELECT c.id_consulta, c.id_paciente, c.status, c.motivo
 FROM consulta c
 WHERE c.motivo = 'Teste de atendimento';
@@ -69,14 +69,13 @@ WHERE c.motivo = 'Teste de atendimento';
 -- | id_consulta | id_paciente | status    | motivo               |
 -- | 8           | 7           | Realizada | Teste de atendimento |
 
--- 3. Consulta cancelada e verificacao de ausencia de prontuario vinculado
-SELECT c.id_consulta, c.id_paciente, c.status, c.motivo, c.observacao_cancelamento, pr.id_prontuario
-FROM consulta c
-LEFT JOIN prontuario pr ON c.id_consulta = pr.id_consulta
-WHERE c.status = 'Cancelada';
--- Resultado encontrado (Sem dependencia filha - pode ser excluida diretamente):
--- | id_consulta | id_paciente | status    | motivo                                   | observacao_cancelamento             | id_prontuario |
--- | 7           | 4           | Cancelada | Consulta cancelada por indisponibilidade | Paciente desmarcou com antecedencia | NULL          |
+-- 3. Paciente de teste esquecido em producao (nivel 1 - tabela pai)
+SELECT p.id_paciente, p.nome, p.email, p.ativo
+FROM paciente p
+WHERE p.email = 'teste.qa@email.com';
+-- Resultado encontrado (3o a excluir, apos remover consulta 8 e prontuario 6):
+-- | id_paciente | nome              | email              | ativo |
+-- | 7           | Paciente Teste QA | teste.qa@email.com | 0     |
 
 
 -- ==========================================
@@ -142,7 +141,6 @@ ORDER BY p.nome ASC;
 -- Resultado da consulta:
 -- | id_paciente | paciente              | telefone        | email                    | data_cadastro       |
 -- | 8           | Beatriz Nogueira Dias | (84) 99911-1008 | beatriz@email.com        | 2026-10-06 12:00:00 |
--- | 7           | Paciente Teste QA     | (84) 99999-0000 | teste.qa@email.com       | 2026-10-05 11:00:00 |
 -- | 6           | Rafael Mendes Silva   | (84) 99911-1006 | rafael.mendes@email.com  | 2026-10-05 10:00:00 |
 
 -- ==========================================
@@ -179,4 +177,3 @@ ORDER BY faturamento_total DESC;
 -- | VidaPlena              | UBS Jardim das Flores       | 1               | 120.00            | 120.00       |
 -- | SUS                    | Clinica Vida Nova           | 1               | 90.00             | 90.00        |
 -- | SUS                    | UBS Jardim das Flores       | 1               | 80.00             | 80.00        |
-
