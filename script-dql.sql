@@ -71,7 +71,11 @@ USE sistema_saude;
 -- RELATORIOS ANALITICOS E GERENCIAIS (DQL)
 -- ==========================================
 
--- 1. Historico completo de consultas realizadas (INNER JOIN entre 4 tabelas)
+-- 3.1 - CRUZAMENTO COMPLETO
+-- Pergunta de negocio:
+-- Quais consultas foram realizadas, por quais medicos,
+-- em quais unidades e com quais convenios?
+
 SELECT
     c.id_consulta,
     c.data_hora,
@@ -82,65 +86,70 @@ SELECT
     c.motivo,
     c.valor_cobrado
 FROM consulta c
-INNER JOIN paciente p ON c.id_paciente = p.id_paciente
-INNER JOIN medico m ON c.id_medico = m.id_medico
-INNER JOIN unidade_saude u ON c.id_unidade = u.id_unidade
-INNER JOIN convenio conv ON c.id_convenio = conv.id_convenio
+INNER JOIN paciente p
+    ON c.id_paciente = p.id_paciente
+INNER JOIN medico m
+    ON c.id_medico = m.id_medico
+INNER JOIN unidade_saude u
+    ON c.id_unidade = u.id_unidade
+INNER JOIN convenio conv
+    ON c.id_convenio = conv.id_convenio
 WHERE c.status = 'Realizada'
-ORDER BY c.data_hora ASC;
+ORDER BY c.data_hora DESC, c.valor_cobrado DESC;
 
--- 2. Faturamento total e ticket medio por convenio (GROUP BY + SUM + AVG + COUNT)
+-- Resultado da consulta:
+-- Preencher com o resultado real do MySQL Workbench.
+
+-- ==========================================
+
+-- 3.2 - RELATORIO DE OCIOSIDADE
+-- Pergunta de negocio:
+-- Quais pacientes estao cadastrados, mas nunca
+-- realizaram consultas no sistema?
+
+SELECT
+    p.id_paciente,
+    p.nome AS paciente,
+    p.telefone,
+    p.email,
+    p.data_cadastro
+FROM paciente p
+LEFT JOIN consulta c
+    ON p.id_paciente = c.id_paciente
+LEFT JOIN prontuario pr
+    ON c.id_consulta = pr.id_consulta
+WHERE c.id_consulta IS NULL
+ORDER BY p.nome ASC;
+
+-- Resultado da consulta:
+-- Preencher com o resultado real do MySQL Workbench.
+
+-- ==========================================
+
+-- 3.3 - INDICADORES DE FATURAMENTO
+-- Pergunta de negocio:
+-- Qual o faturamento e a quantidade de consultas
+-- por convenio e unidade de saude?
+
 SELECT
     conv.nome AS convenio,
-    conv.tipo AS tipo_convenio,
+    u.nome AS unidade_saude,
     COUNT(c.id_consulta) AS total_consultas,
     SUM(c.valor_cobrado) AS faturamento_total,
     ROUND(AVG(c.valor_cobrado), 2) AS ticket_medio
 FROM consulta c
-INNER JOIN convenio conv ON c.id_convenio = conv.id_convenio
+INNER JOIN convenio conv
+    ON c.id_convenio = conv.id_convenio
+INNER JOIN unidade_saude u
+    ON c.id_unidade = u.id_unidade
 WHERE c.status = 'Realizada'
-GROUP BY conv.id_convenio, conv.nome, conv.tipo
+GROUP BY
+    conv.id_convenio,
+    conv.nome,
+    u.id_unidade,
+    u.nome
 ORDER BY faturamento_total DESC;
 
--- 3. Produtividade e receita gerada por medico e sua especialidade principal
-SELECT
-    m.nome AS medico,
-    m.crm,
-    e.nome AS especialidade,
-    u.nome AS unidade_lotacao,
-    COUNT(c.id_consulta) AS consultas_realizadas,
-    COALESCE(SUM(c.valor_cobrado), 0.00) AS receita_gerada
-FROM medico m
-INNER JOIN unidade_saude u ON m.id_unidade = u.id_unidade
-LEFT JOIN medico_especialidade me ON m.id_medico = me.id_medico AND me.principal = TRUE
-LEFT JOIN especialidade e ON me.id_especialidade = e.id_especialidade
-LEFT JOIN consulta c ON m.id_medico = c.id_medico AND c.status = 'Realizada'
-GROUP BY m.id_medico, m.nome, m.crm, e.nome, u.nome
-ORDER BY consultas_realizadas DESC, receita_gerada DESC;
+-- Resultado da consulta:
+-- Preencher com o resultado real do MySQL Workbench.
 
--- 4. Pacientes ativos e quantidade de atendimentos realizados (LEFT JOIN + HAVING)
-SELECT
-    p.id_paciente,
-    p.nome AS paciente,
-    p.email,
-    COUNT(c.id_consulta) AS total_atendimentos,
-    COALESCE(SUM(c.valor_cobrado), 0.00) AS total_investido
-FROM paciente p
-LEFT JOIN consulta c ON p.id_paciente = c.id_paciente AND c.status = 'Realizada'
-WHERE p.ativo = TRUE
-GROUP BY p.id_paciente, p.nome, p.email
-HAVING COUNT(c.id_consulta) >= 1
-ORDER BY total_atendimentos DESC, p.nome ASC;
-
--- 5. Prontuarios clinicos emitidos por unidade de saude
-SELECT
-    u.nome AS unidade_saude,
-    u.tipo AS tipo_unidade,
-    COUNT(pr.id_prontuario) AS total_prontuarios,
-    MIN(pr.data_registro) AS primeiro_registro,
-    MAX(pr.data_registro) AS ultimo_registro
-FROM unidade_saude u
-LEFT JOIN consulta c ON u.id_unidade = c.id_unidade
-LEFT JOIN prontuario pr ON c.id_consulta = pr.id_consulta
-GROUP BY u.id_unidade, u.nome, u.tipo
-ORDER BY total_prontuarios DESC;
