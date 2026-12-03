@@ -1,4 +1,3 @@
-
 -- ==========================================
 -- PROJETO: SISTEMA DE SAUDE
 -- ARQUIVO: script-dml.sql
@@ -13,7 +12,6 @@ USE sistema_saude;
 -- A administracao cadastrou cinco unidades
 -- para iniciar os atendimentos.
 -- ==========================================
-
 
 INSERT INTO unidade_saude
 (id_unidade, nome, tipo, endereco, telefone, ativa)
@@ -38,7 +36,7 @@ VALUES
 -- CENARIO 2: CADASTRO DE ESPECIALIDADES
 -- E CONVENIOS
 -- A administracao cadastrou as especialidades
--- e os convenios disponíveis para atendimento.
+-- e os convenios disponiveis para atendimento.
 -- ==========================================
 
 -- Cadastro das especialidades
@@ -73,26 +71,26 @@ INSERT INTO paciente
 VALUES
 (1, 'Ana Beatriz Costa', '1992-04-15',
  '(84) 99911-1001', 'ana@email.com',
- 'Rua das Flores, 100', '2026-10-01'),
+ 'Rua das Flores, 100', '2026-10-01 08:00:00'),
 
 (2, 'Carlos Eduardo Lima', '1985-09-22',
  '(84) 99911-1002', 'carlos@email.com',
- 'Rua Central, 200', '2026-10-01'),
+ 'Rua Central, 200', '2026-10-01 09:00:00'),
 
 (3, 'Mariana Alves Rocha', '2014-02-10',
  '(84) 99911-1003', 'mariana@email.com',
- 'Avenida Principal, 300', '2026-10-02'),
+ 'Avenida Principal, 300', '2026-10-02 10:00:00'),
 
 (4, 'Joao Pedro Martins', '1978-12-03',
  '(84) 99911-1004', 'joao@email.com',
- 'Rua do Sol, 400', '2026-10-02'),
+ 'Rua do Sol, 400', '2026-10-02 11:00:00'),
 
 (5, 'Lucia Fernanda Souza', '1999-07-28',
  '(84) 99911-1005', 'lucia@email.com',
- 'Rua da Saude, 500', '2026-10-03');
+ 'Rua da Saude, 500', '2026-10-03 14:00:00');
 
 
- -- ==========================================
+-- ==========================================
 -- CENARIO 4: CADASTRO DOS MEDICOS
 -- A administracao cadastrou cinco medicos
 -- e vinculou cada um a uma unidade de saude.
@@ -128,13 +126,9 @@ INSERT INTO medico_especialidade
 (id_medico, id_especialidade, data_inicio, principal, observacao)
 VALUES
 (1, 1, '2026-10-01', TRUE, 'Especialidade principal em clinica geral'),
-
 (2, 2, '2026-10-01', TRUE, 'Especialidade principal em pediatria'),
-
 (3, 3, '2026-10-01', TRUE, 'Especialidade principal em cardiologia'),
-
 (4, 4, '2026-10-01', TRUE, 'Especialidade principal em dermatologia'),
-
 (5, 5, '2026-10-01', TRUE, 'Especialidade principal em ginecologia');
 
 
@@ -165,7 +159,7 @@ VALUES
  'Realizada', 'Consulta ginecologica');
 
 
- -- ==========================================
+-- ==========================================
 -- CENARIO 7: REGISTRO DOS PRONTUARIOS
 -- Apos as consultas, os medicos registraram
 -- as informacoes dos atendimentos.
@@ -175,131 +169,119 @@ INSERT INTO prontuario
 (id_prontuario, id_consulta, data_registro,
  queixa_principal, diagnostico, conduta, observacoes)
 VALUES
-(1, 1, '2026-10-06',
+(1, 1, '2026-10-06 08:30:00',
  'Consulta de rotina',
  'Paciente sem alteracoes relevantes',
  'Orientacoes gerais de saude',
  'Retorno conforme necessidade'),
 
-(2, 2, '2026-10-06',
+(2, 2, '2026-10-06 10:00:00',
  'Avaliacao cardiologica',
  'Avaliacao clinica realizada',
  'Solicitados exames de rotina',
  'Acompanhamento recomendado'),
 
-(3, 3, '2026-10-07',
+(3, 3, '2026-10-07 10:30:00',
  'Consulta pediatrica',
  'Paciente em acompanhamento',
  'Orientacoes aos responsaveis',
  'Retorno conforme necessidade'),
 
-(4, 4, '2026-10-08',
+(4, 4, '2026-10-08 14:30:00',
  'Avaliacao dermatologica',
  'Avaliacao dermatologica realizada',
  'Orientacoes de cuidados com a pele',
  'Acompanhamento se necessario'),
 
-(5, 5, '2026-10-09',
+(5, 5, '2026-10-09 15:30:00',
  'Consulta ginecologica',
  'Consulta de acompanhamento',
  'Orientacoes preventivas',
  'Retorno conforme necessidade');
 
-USE sistema_saude;
 
 -- ==========================================
 -- CENARIO 8: REGISTROS COM INCONSISTENCIAS
 -- SIMULADAS PARA AUDITORIA E SANEAMENTO
 -- ==========================================
 
--- Paciente sem e-mail e com endereco curto/antigo (para ajuste cadastral)
+-- Paciente id_paciente = 6: sem e-mail e com endereco curto/incompleto (para saneamento)
 INSERT INTO paciente
 (nome, data_nascimento, telefone, email, endereco, data_cadastro, ativo)
-SELECT 'Rafael Mendes Silva', '1990-05-14', '(84) 99911-1006', NULL, 'Rua A, 10', '2026-10-05', TRUE
-WHERE NOT EXISTS (SELECT 1 FROM paciente WHERE telefone = '(84) 99911-1006');
+VALUES
+('Rafael Mendes Silva', '1990-05-14', '(84) 99911-1006', NULL, 'Rua A, 10', '2026-10-05 10:00:00', TRUE);
 
--- Paciente de teste esquecido em producao (sera excluido apos remover filhas)
+-- Paciente id_paciente = 7: cadastro de teste esquecido em producao (sera excluido apos remover filhas)
 INSERT INTO paciente
 (nome, data_nascimento, telefone, email, endereco, data_cadastro, ativo)
-SELECT 'Paciente Teste QA', '2000-01-01', '(84) 99999-0000', 'teste.qa@email.com', 'Rua Teste, 00', '2026-10-05', FALSE
-WHERE NOT EXISTS (SELECT 1 FROM paciente WHERE email = 'teste.qa@email.com');
+VALUES
+('Paciente Teste QA', '2000-01-01', '(84) 99999-0000', 'teste.qa@email.com', 'Rua Teste, 00', '2026-10-05 11:00:00', FALSE);
 
--- Paciente duplicado (duplicidade de Ana Beatriz Costa para expurgo)
+-- Paciente id_paciente = 8: cadastro ativo sem consultas (para relatorio de ociosidade)
 INSERT INTO paciente
 (nome, data_nascimento, telefone, email, endereco, data_cadastro, ativo)
-SELECT 'Ana Beatriz Costa', '1992-04-15', '(84) 99911-1001', 'ana.duplicada@email.com', 'Rua das Flores, 100', '2026-10-06', TRUE
-WHERE NOT EXISTS (SELECT 1 FROM paciente WHERE email = 'ana.duplicada@email.com');
+VALUES
+('Beatriz Nogueira Dias', '1995-03-20', '(84) 99911-1008', 'beatriz@email.com', 'Av. Beira Mar, 700 - Praia', '2026-10-06 12:00:00', TRUE);
 
--- Consulta antiga/pendente que precisa de atualizacao de status e valor cobrado
+-- Consulta id_consulta = 6: antiga/pendente que precisa de atualizacao de status e valor cobrado
 INSERT INTO consulta
 (id_paciente, id_medico, id_unidade, id_convenio, data_hora, status, motivo, valor_cobrado, observacao_cancelamento)
-SELECT 2, 1, 1, 2, '2026-10-02 09:00:00', 'Agendada', 'Retorno clinico pendente', 0.00, NULL
-WHERE NOT EXISTS (SELECT 1 FROM consulta WHERE motivo = 'Retorno clinico pendente');
+VALUES
+(2, 1, 1, 2, '2026-10-02 09:00:00', 'Agendada', 'Retorno clinico pendente', 0.00, NULL);
 
--- Consulta cancelada que sera removida no expurgo
+-- Consulta id_consulta = 7: cancelada sem prontuario vinculado (sera removida no expurgo)
 INSERT INTO consulta
 (id_paciente, id_medico, id_unidade, id_convenio, data_hora, status, motivo, valor_cobrado, observacao_cancelamento)
-SELECT 4, 3, 3, 3, '2026-10-10 11:00:00', 'Cancelada', 'Consulta cancelada por indisponibilidade', 0.00, 'Paciente desmarcou com antecedencia'
-WHERE NOT EXISTS (SELECT 1 FROM consulta WHERE motivo = 'Consulta cancelada por indisponibilidade');
+VALUES
+(4, 3, 3, 3, '2026-10-10 11:00:00', 'Cancelada', 'Consulta cancelada por indisponibilidade', 0.00, 'Paciente desmarcou com antecedencia');
 
--- Consulta vinculada ao paciente de teste (dependencia filha antes de excluir o paciente de teste)
+-- Consulta id_consulta = 8: vinculada ao paciente de teste id_paciente = 7 (dependencia filha)
 INSERT INTO consulta
 (id_paciente, id_medico, id_unidade, id_convenio, data_hora, status, motivo, valor_cobrado, observacao_cancelamento)
-SELECT p.id_paciente, 1, 1, 1, '2026-10-11 08:30:00', 'Realizada', 'Teste de atendimento', 0.00, NULL
-FROM paciente p
-WHERE p.email = 'teste.qa@email.com'
-  AND NOT EXISTS (SELECT 1 FROM consulta WHERE motivo = 'Teste de atendimento')
-LIMIT 1;
+VALUES
+(7, 1, 1, 1, '2026-10-11 08:30:00', 'Realizada', 'Teste de atendimento', 0.00, NULL);
 
--- Prontuario vinculado a consulta do paciente de teste (dependencia filha antes de excluir consulta/paciente)
+-- Prontuario id_prontuario = 6: vinculado a consulta de teste id_consulta = 8 (dependencia neta)
 INSERT INTO prontuario
 (id_consulta, data_registro, queixa_principal, diagnostico, conduta, observacoes)
-SELECT c.id_consulta, '2026-10-11', 'Queixa teste', 'Diagnostico teste', 'Conduta teste', 'Registro gerado em teste'
-FROM consulta c
-WHERE c.motivo = 'Teste de atendimento'
-  AND NOT EXISTS (SELECT 1 FROM prontuario WHERE queixa_principal = 'Queixa teste')
-LIMIT 1;
+VALUES
+(8, '2026-10-11 09:00:00', 'Queixa teste', 'Diagnostico teste', 'Conduta teste', 'Registro gerado em teste');
 
-USE sistema_saude;
 
 -- ==========================================
--- SANEAMENTO E MANUTENÇÃO DE DADOS (UPDATES)
+-- Cenário 9 — Auditoria e Atualização Cadastral/Operacional
 -- ==========================================
 
--- 1. Saneamento cadastral da paciente id_paciente = 1 (preencher e-mail, telefone e endereco completo)
+-- 1. Saneamento cadastral do paciente id_paciente = 6 (preencher e-mail ausente e completar endereco)
 UPDATE paciente
-SET telefone = '(84) 99911-1001',
-    email = 'ana@email.com',
-    endereco = 'Rua das Flores, 100 - Centro'
-WHERE id_paciente = 1;
+SET email = 'rafael.mendes@email.com',
+    endereco = 'Rua das Acacias, 10 - Bairro Centro'
+WHERE id_paciente = 6;
 
--- 2. Saneamento cadastral do paciente id_paciente = 2 (corrigir dados de teste sobrescritos e reativar cadastro)
-UPDATE paciente
-SET telefone = '(84) 99911-1002',
-    email = 'carlos@email.com',
-    endereco = 'Rua Central, 200 - Centro',
-    ativo = TRUE
-WHERE id_paciente = 2;
-
--- 3. Atualizacao do valor cobrado na consulta id_consulta = 1 (SUS)
+-- 2. Atualizacao do valor cobrado na consulta id_consulta = 1 (SUS - Clinica Geral)
 UPDATE consulta
 SET valor_cobrado = 80.00
 WHERE id_consulta = 1;
 
--- 4. Atualizacao do valor cobrado na consulta id_consulta = 2 (Convenio VidaPlena)
+-- 3. Atualizacao do valor cobrado na consulta id_consulta = 2 (Convenio VidaPlena - Cardiologia)
 UPDATE consulta
 SET valor_cobrado = 180.00
 WHERE id_consulta = 2;
 
--- 5. Atualizacao do valor cobrado na consulta id_consulta = 3 (Pediatria SUS)
+-- 4. Atualizacao do valor cobrado na consulta id_consulta = 3 (SUS - Pediatria)
 UPDATE consulta
 SET valor_cobrado = 90.00
 WHERE id_consulta = 3;
 
--- 6. Atualizacao do valor cobrado na consulta id_consulta = 4 (Dermatologia SaudeMais)
+-- 5. Atualizacao do valor cobrado na consulta id_consulta = 4 (Convenio SaudeMais - Dermatologia)
 UPDATE consulta
 SET valor_cobrado = 150.00
 WHERE id_consulta = 4;
+
+-- 6. Atualizacao do valor cobrado na consulta id_consulta = 5 (Atendimento Particular - Ginecologia)
+UPDATE consulta
+SET valor_cobrado = 250.00
+WHERE id_consulta = 5;
 
 -- 7. Encerramento da consulta antiga pendente id_consulta = 6 para status 'Realizada' com valor cobrado
 UPDATE consulta
@@ -313,25 +295,20 @@ UPDATE convenio
 SET telefone_contato = '0800-100-2099'
 WHERE id_convenio = 2;
 
-USE sistema_saude;
 
 -- ==========================================
--- EXPURGO DE REGISTOS (DELETES)
--- Ordem: tabela filha (prontuario) -> tabela pai (consulta)
+-- Cenário 10 — Expurgo de Registros Inválidos
+-- Ordem: prontuario (filha) -> consulta (intermediaria) -> consulta cancelada
 -- ==========================================
 
--- 1. Exclusao do prontuario de teste (tabela filha, antes da consulta vinculada)
+-- 1. Exclusao do prontuario de teste id_prontuario = 6 (tabela filha, antes da consulta vinculada)
 DELETE FROM prontuario
 WHERE id_prontuario = 6;
 
--- 2. Exclusao da consulta de teste (apos remocao do prontuario filho)
+-- 2. Exclusao da consulta de teste id_consulta = 8 (apos remocao do prontuario filho)
 DELETE FROM consulta
 WHERE id_consulta = 8;
 
--- 3. Exclusao da consulta cancelada sem atendimentos vinculados
+-- 3. Exclusao da consulta cancelada id_consulta = 7 (sem prontuario vinculado)
 DELETE FROM consulta
 WHERE id_consulta = 7;
-
-
-
- 
