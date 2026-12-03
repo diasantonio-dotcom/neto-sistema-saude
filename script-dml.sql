@@ -229,7 +229,7 @@ INSERT INTO consulta
 VALUES
 (2, 1, 1, 2, '2026-10-02 09:00:00', 'Agendada', 'Retorno clinico pendente', 0.00, NULL);
 
--- Consulta id_consulta = 7: cancelada sem prontuario vinculado (sera removida no expurgo)
+-- Consulta id_consulta = 7: cancelada mantida no historico operacional (nao sera excluida)
 INSERT INTO consulta
 (id_paciente, id_medico, id_unidade, id_convenio, data_hora, status, motivo, valor_cobrado, observacao_cancelamento)
 VALUES
@@ -298,17 +298,17 @@ WHERE id_convenio = 2;
 
 -- ==========================================
 -- Cenário 10 — Expurgo de Registros Inválidos
--- Ordem: prontuario (filha) -> consulta (intermediaria) -> consulta cancelada
+-- Ordem: prontuario (neta) -> consulta (filha) -> paciente (pai)
 -- ==========================================
 
--- 1. Exclusao do prontuario de teste id_prontuario = 6 (tabela filha, antes da consulta vinculada)
+-- 1. Exclusao do prontuario de teste id_prontuario = 6 (nivel 3 - tabela neta)
 DELETE FROM prontuario
 WHERE id_prontuario = 6;
 
--- 2. Exclusao da consulta de teste id_consulta = 8 (apos remocao do prontuario filho)
+-- 2. Exclusao da consulta de teste id_consulta = 8 (nivel 2 - tabela filha)
 DELETE FROM consulta
 WHERE id_consulta = 8;
 
--- 3. Exclusao da consulta cancelada id_consulta = 7 (sem prontuario vinculado)
-DELETE FROM consulta
-WHERE id_consulta = 7;
+-- 3. Exclusao do paciente de teste id_paciente = 7 (nivel 1 - tabela pai, apos remover dependencias)
+DELETE FROM paciente
+WHERE id_paciente = 7;
