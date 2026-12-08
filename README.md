@@ -1,20 +1,21 @@
 # Sistema de Gestão de Saúde (SGS)
 
-##  Sobre o projeto
+## Sobre o projeto
 
-Este repositório contém a modelagem conceitual de dados (MER) de um **Sistema de Gestão de Saúde**, desenvolvido como parte de uma atividade prática de Modelagem de Dados. O objetivo é aplicar os conceitos de Entidades, Relacionamentos, Cardinalidades e Atributos a partir da descrição de um minimundo real.
+Este repositório contém a modelagem conceitual (MER), o modelo lógico/relacional e a implementação em banco de dados relacional (**MySQL**) de um **Sistema de Gestão de Saúde**, desenvolvido como parte da atividade prática de Banco de Dados. O objetivo é aplicar os conceitos de Entidades, Relacionamentos, Cardinalidades, Atributos, integridade referencial e manipulação/consulta de dados (`DDL`, `DML` e `DQL`) a partir de um minimundo real.
 
-##  Descrição do Minimundo
+## Descrição do Minimundo
 
 ### Contexto e problema real
 
-Redes de saúde municipais e regionais.Compostas por hospitais, Unidades Básicas de Saúde (UBS), laboratórios e clínicas, frequentemente enfrentam problemas de **fragmentação de informação**: prontuários em papel, exames que se perdem entre unidades, prescrições sem histórico centralizado e dificuldade em rastrear internações e ocupação de leitos.
+Redes de saúde municipais e regionais, compostas por hospitais, Unidades Básicas de Saúde (UBS), laboratórios e clínicas, frequentemente enfrentam problemas de **fragmentação de informação**: prontuários em papel, exames que se perdem entre unidades, prescrições sem histórico centralizado e dificuldade em rastrear internações e ocupação de leitos.
 
 O **Sistema de Gestão de Saúde (SGS)** tem como objetivo resolver esse problema centralizando digitalmente as informações de pacientes, profissionais de saúde, atendimentos, exames, prescrições e internações em uma rede de unidades de saúde, permitindo que qualquer unidade da rede tenha acesso ao histórico clínico completo do paciente.
 
 ### Aplicação
 
 Trata-se de um **sistema de prontuário eletrônico e gestão hospitalar e ambulatorial**, utilizado por:
+
 - Recepcionistas (cadastro e agendamento);
 - Médicos (consultas, prescrições, solicitação de exames);
 - Enfermagem/equipe técnica (internações, controle de leitos);
@@ -41,3 +42,21 @@ Trata-se de um **sistema de prontuário eletrônico e gestão hospitalar e ambul
 - Solicitação e registro de resultados de exames;
 - Gestão de convênios e planos de saúde vinculados aos pacientes;
 - Controle de internações e ocupação de leitos por unidade.
+
+---
+
+## Estrutura do Repositório
+
+- `script-ddl.sql`: criação do schema `sistema_saude`, tabelas, tipos de dados, chaves primárias, chaves estrangeiras e restrições de integridade.
+- `script-dml.sql`: povoamento dos cenários de dados (`INSERT`), saneamento cadastral e financeiro (`UPDATE`) e expurgo respeitando dependências (`DELETE`).
+- `script-dql.sql`: consultas de investigação/auditoria e relatórios gerenciais com `JOIN` e funções de agregação (`COUNT`, `SUM`, `AVG`).
+- `modelagem/`: documentação do Modelo Entidade-Relacionamento (`MER.md`), diagramas (`der.png`, `der-hospital.png`) e a subpasta `atividades-anteriores/`.
+- `resultados/`: capturas de tela da execução no MySQL Workbench e documentação das evidências (`resultados/README.md`).
+
+## Ordem de Execução dos Scripts
+
+Execute os scripts na seguinte sequência no MySQL Workbench:
+
+1. `script-ddl.sql`
+2. `script-dml.sql`
+3. `script-dql.sql`
