@@ -1,10 +1,7 @@
--- =========================================================================
--- ATIVIDADE: MÓDULO VENDAS (NORMALIZAÇÃO) + MÓDULO HOSPITALAR
--- =========================================================================
+-- ATIVIDADE: Módulo VENDAS (Normalização) + Módulo HOSPITALAR
 
--- -------------------------------------------------------------------------
--- 1. MÓDULO VENDASDB (1FN, 2FN E 3FN)
--- -------------------------------------------------------------------------
+-- 1. Módulo VENDASDB (1FN, 2FN E 3FN)
+
 DROP DATABASE IF EXISTS VendasDB;
 CREATE DATABASE VendasDB;
 USE VendasDB;
@@ -83,9 +80,8 @@ INNER JOIN ItemPedido item ON p.idPedido = item.idPedido
 GROUP BY c.idCliente, c.nome ORDER BY `Valor Total Gasto` DESC;
 
 
--- -------------------------------------------------------------------------
--- 2. MÓDULO SISTEMA HOSPITALAR
--- -------------------------------------------------------------------------
+-- 2. Módulo SISTEMA HOSPITALAR
+
 DROP DATABASE IF EXISTS sistema_hospitalar;
 CREATE DATABASE sistema_hospitalar;
 USE sistema_hospitalar;
