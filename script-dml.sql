@@ -1,17 +1,12 @@
--- ==========================================
--- PROJETO: SISTEMA DE SAUDE
--- ARQUIVO: script-dml.sql
--- ==========================================
+-- Projeto: SISTEMA DE SAUDE
+-- Arquivo: script-dml.sql
+
 
 -- Selecionar o banco de dados
 USE sistema_saude;
 
-
--- ==========================================
 -- CENARIO 1: CADASTRO DAS UNIDADES DE SAUDE
--- A administracao cadastrou cinco unidades
--- para iniciar os atendimentos.
--- ==========================================
+-- A administracao cadastrou cinco unidades para iniciar os atendimentos.
 
 INSERT INTO unidade_saude
 (id_unidade, nome, tipo, endereco, telefone, ativa)
@@ -31,13 +26,8 @@ VALUES
 (5, 'UPA Central', 'UPA',
  'Avenida da Saude, 900 - Centro', '(84) 3000-1005', TRUE);
 
-
--- ==========================================
--- CENARIO 2: CADASTRO DE ESPECIALIDADES
--- E CONVENIOS
--- A administracao cadastrou as especialidades
--- e os convenios disponiveis para atendimento.
--- ==========================================
+-- CENARIO 2: CADASTRO DE ESPECIALIDADES E CONVENIOS
+-- A administracao cadastrou as especialidades e os convenios disponiveis para atendimento.
 
 -- Cadastro das especialidades
 INSERT INTO especialidade
@@ -59,12 +49,9 @@ VALUES
 (4, 'BemEstar', 'Privado', '(0800) 100-2003', TRUE),
 (5, 'Atendimento Particular', 'Particular', '(84) 3000-2005', TRUE);
 
-
--- ==========================================
 -- CENARIO 3: CADASTRO DOS PACIENTES
--- A recepcao realizou o cadastro de cinco
--- pacientes no sistema de saude.
--- ==========================================
+-- A recepcao realizou o cadastro de cinco pacientes no sistema de saude.
+
 
 INSERT INTO paciente
 (id_paciente, nome, data_nascimento, telefone, email, endereco, data_cadastro)
@@ -89,12 +76,8 @@ VALUES
  '(84) 99911-1005', 'lucia@email.com',
  'Rua da Saude, 500', '2026-10-03 14:00:00');
 
-
--- ==========================================
 -- CENARIO 4: CADASTRO DOS MEDICOS
--- A administracao cadastrou cinco medicos
--- e vinculou cada um a uma unidade de saude.
--- ==========================================
+-- A administracao cadastrou cinco medicos e vinculou cada um a uma unidade de saude.
 
 INSERT INTO medico
 (id_medico, nome, crm, telefone, email, id_unidade, ativo)
@@ -114,13 +97,8 @@ VALUES
 (5, 'Dra. Camila Oliveira', 'CRM-RN 12005',
  '(84) 98811-2005', 'camila@email.com', 5, TRUE);
 
-
--- ==========================================
--- CENARIO 5: VINCULO DOS MEDICOS
--- COM SUAS ESPECIALIDADES
--- Cada medico foi associado a uma
--- especialidade medica.
--- ==========================================
+-- CENARIO 5: VINCULO DOS MEDICOS COM SUAS ESPACIALIDADES
+-- Cada medico foi associado a uma espacialidade medica.
 
 INSERT INTO medico_especialidade
 (id_medico, id_especialidade, data_inicio, principal, observacao)
@@ -131,13 +109,8 @@ VALUES
 (4, 4, '2026-10-01', TRUE, 'Especialidade principal em dermatologia'),
 (5, 5, '2026-10-01', TRUE, 'Especialidade principal em ginecologia');
 
-
--- ==========================================
--- CENARIO 6: AGENDAMENTO E REALIZACAO
--- DAS CONSULTAS MEDICAS
--- Os pacientes foram atendidos nas
--- respectivas unidades de saude.
--- ==========================================
+-- CENARIO 6: AGENDAMENTO E REALIZACAO DAS CONSULTAS MEDICAS
+-- Os pacientes foram atendidos nas respectivas unidades de saude.
 
 INSERT INTO consulta
 (id_consulta, id_paciente, id_medico, id_unidade,
@@ -158,12 +131,8 @@ VALUES
 (5, 5, 5, 5, 5, '2026-10-09 15:00:00',
  'Realizada', 'Consulta ginecologica');
 
-
--- ==========================================
 -- CENARIO 7: REGISTRO DOS PRONTUARIOS
--- Apos as consultas, os medicos registraram
--- as informacoes dos atendimentos.
--- ==========================================
+-- Apos as consultas, os medicos registraram as informaçoes dos atendimentos.
 
 INSERT INTO prontuario
 (id_prontuario, id_consulta, data_registro,
@@ -199,11 +168,8 @@ VALUES
  'Orientacoes preventivas',
  'Retorno conforme necessidade');
 
-
--- ==========================================
 -- CENARIO 8: REGISTROS COM INCONSISTENCIAS
 -- SIMULADAS PARA AUDITORIA E SANEAMENTO
--- ==========================================
 
 -- Paciente id_paciente = 6: sem e-mail e com endereco curto/incompleto (para saneamento)
 INSERT INTO paciente
@@ -247,10 +213,8 @@ INSERT INTO prontuario
 VALUES
 (8, '2026-10-11 09:00:00', 'Queixa teste', 'Diagnostico teste', 'Conduta teste', 'Registro gerado em teste');
 
-
--- ==========================================
 -- Cenário 9 — Auditoria e Atualização Cadastral/Operacional
--- ==========================================
+
 
 -- 1. Saneamento cadastral do paciente id_paciente = 6 (preencher e-mail ausente e completar endereco)
 UPDATE paciente
@@ -295,11 +259,8 @@ UPDATE convenio
 SET telefone_contato = '0800-100-2099'
 WHERE id_convenio = 2;
 
-
--- ==========================================
 -- Cenário 10 — Expurgo de Registros Inválidos
 -- Ordem: prontuario (neta) -> consulta (filha) -> paciente (pai)
--- ==========================================
 
 -- 1. Exclusao do prontuario de teste id_prontuario = 6 (nivel 3 - tabela neta)
 DELETE FROM prontuario
