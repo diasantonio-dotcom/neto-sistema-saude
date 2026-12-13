@@ -1,7 +1,6 @@
--- ==========================================
--- PROJETO: SISTEMA DE SAUDE
--- ARQUIVO: script-ddl.sql
--- ==========================================
+-- Projeto: SISTEMA DE SAUDE
+-- Arquivo: script-ddl.sql
+
 
 -- 1. Criar o banco de dados
 CREATE DATABASE IF NOT EXISTS sistema_saude;
@@ -151,9 +150,8 @@ CREATE TABLE prontuario (
     REFERENCES consulta(id_consulta)
 );
 
--- ==========================================
--- ETAPA 1: EVOLUCAO DA ESTRUTURA (DDL)
--- ==========================================
+
+-- Etapa 1: Evolução da estrutura (DDL)
 
 -- Regra de negocio: permite identificar rapidamente se o paciente esta ativo no sistema sem apagar seu historico.
 ALTER TABLE paciente
