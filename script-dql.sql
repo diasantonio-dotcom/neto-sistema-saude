@@ -1,13 +1,9 @@
--- ==========================================
--- PROJETO: SISTEMA DE SAUDE
--- ARQUIVO: script-dql.sql
--- ==========================================
+-- Projeto: SISTEMA DE SAUDE
+-- Arquivo: script-dql.sql
 
 USE sistema_saude;
 
--- ==========================================
 -- INVESTIGAÇÃO PARA SANEAMENTO (UPDATES)
--- ==========================================
 
 -- 1. Paciente com e-mail ausente e endereco incompleto (1 registro na tabela paciente)
 SELECT id_paciente, nome, telefone, email, endereco, ativo
@@ -49,9 +45,7 @@ WHERE nome = 'VidaPlena';
 -- | 2           | VidaPlena | Privado | (0800) 100-2001  | 1     |
 
 
--- ==========================================
--- INVESTIGAÇÃO PARA EXPURGO (DELETES)
--- ==========================================
+-- Investigação para expurgo (DELETES)
 
 -- 1. Verificacao de dependencias (Chaves Estrangeiras) vinculadas a consulta de teste (nivel 3 - tabela neta)
 SELECT pr.id_prontuario, pr.id_consulta, pr.queixa_principal, pr.diagnostico
@@ -77,10 +71,7 @@ WHERE p.email = 'teste.qa@email.com';
 -- | id_paciente | nome              | email              | ativo |
 -- | 7           | Paciente Teste QA | teste.qa@email.com | 0     |
 
-
--- ==========================================
--- RELATORIOS ANALITICOS E GERENCIAIS (DQL)
--- ==========================================
+-- Relatorios analiticos e gerencias (DQL)
 
 -- 3.1 - CRUZAMENTO COMPLETO
 -- Pergunta de negocio:
@@ -117,7 +108,6 @@ ORDER BY c.data_hora DESC, c.valor_cobrado DESC;
 -- | 1           | 2026-10-06 08:00:00 | Ana Beatriz Costa    | Dra. Helena Ribeiro   | UBS Jardim das Flores       | SUS                    | Consulta de rotina        | 80.00         |
 -- | 6           | 2026-10-02 09:00:00 | Carlos Eduardo Lima  | Dra. Helena Ribeiro   | UBS Jardim das Flores       | VidaPlena              | Retorno clinico concluido | 120.00        |
 
--- ==========================================
 
 -- 3.2 - RELATORIO DE OCIOSIDADE
 -- Pergunta de negocio:
@@ -143,7 +133,6 @@ ORDER BY p.nome ASC;
 -- | 8           | Beatriz Nogueira Dias | (84) 99911-1008 | beatriz@email.com        | 2026-10-06 12:00:00 |
 -- | 6           | Rafael Mendes Silva   | (84) 99911-1006 | rafael.mendes@email.com  | 2026-10-05 10:00:00 |
 
--- ==========================================
 
 -- 3.3 - INDICADORES DE FATURAMENTO
 -- Pergunta de negocio:
