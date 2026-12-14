@@ -1,62 +1,110 @@
+
 # Sistema de Gestão de Saúde (SGS)
 
-## Sobre o projeto
+## 1. Sobre o projeto
 
-Este repositório contém a modelagem conceitual (MER), o modelo lógico/relacional e a implementação em banco de dados relacional (**MySQL**) de um **Sistema de Gestão de Saúde**, desenvolvido como parte da atividade prática de Banco de Dados. O objetivo é aplicar os conceitos de Entidades, Relacionamentos, Cardinalidades, Atributos, integridade referencial e manipulação/consulta de dados (`DDL`, `DML` e `DQL`) a partir de um minimundo real.
+O Sistema de Gestão de Saúde (SGS) é um projeto acadêmico desenvolvido utilizando o MySQL, com o objetivo de organizar informações relacionadas à administração de uma rede de saúde.
 
-## Descrição do Minimundo
+O projeto aplica conceitos de banco de dados relacionais, modelagem de dados, criação de tabelas, relacionamentos, integridade referencial e manipulação de informações por meio dos comandos SQL.
 
-### Contexto e problema real
+## 2. Objetivo do sistema
 
-Redes de saúde municipais e regionais, compostas por hospitais, Unidades Básicas de Saúde (UBS), laboratórios e clínicas, frequentemente enfrentam problemas de **fragmentação de informação**: prontuários em papel, exames que se perdem entre unidades, prescrições sem histórico centralizado e dificuldade em rastrear internações e ocupação de leitos.
+O sistema tem como objetivo organizar os dados de pacientes, médicos, especialidades, unidades de saúde, convênios, consultas e prontuários.
 
-O **Sistema de Gestão de Saúde (SGS)** tem como objetivo resolver esse problema centralizando digitalmente as informações de pacientes, profissionais de saúde, atendimentos, exames, prescrições e internações em uma rede de unidades de saúde, permitindo que qualquer unidade da rede tenha acesso ao histórico clínico completo do paciente.
+A proposta é facilitar o armazenamento e a consulta dessas informações, permitindo que os dados estejam relacionados de maneira organizada dentro de um banco de dados relacional.
 
-### Aplicação
+## 3. Entidades implementadas
 
-Trata-se de um **sistema de prontuário eletrônico e gestão hospitalar e ambulatorial**, utilizado por:
+O banco de dados possui oito tabelas:
 
-- Recepcionistas (cadastro e agendamento);
-- Médicos (consultas, prescrições, solicitação de exames);
-- Enfermagem/equipe técnica (internações, controle de leitos);
-- Gestores (relatórios de ocupação, convênios, produtividade das unidades).
+1. **Unidade de Saúde:** armazena informações dos estabelecimentos de atendimento.
+2. **Especialidade:** registra as especialidades médicas.
+3. **Convênio:** armazena informações dos convênios.
+4. **Paciente:** registra os dados cadastrais dos pacientes.
+5. **Médico:** armazena informações dos profissionais de saúde.
+6. **Médico Especialidade:** estabelece a relação entre médicos e especialidades.
+7. **Consulta:** registra os atendimentos entre pacientes e médicos.
+8. **Prontuário:** armazena informações clínicas relacionadas às consultas.
 
-### Regras de negócio
+## 4. Tecnologias e ferramentas
 
-1. Cada **paciente** possui exatamente **um prontuário**, que concentra todo o seu histórico clínico.
-2. Um **médico** pode atuar em **uma ou mais especialidades** e pode trabalhar em **uma ou mais unidades de saúde**.
-3. Uma **consulta** está sempre associada a um médico, um paciente (via prontuário) e uma unidade de saúde, em uma data e hora específica.
-4. Uma consulta pode gerar **zero ou mais prescrições** e pode solicitar **zero ou mais exames**.
-5. Uma **prescrição** é composta por **um ou mais itens**, sendo cada item referente a um medicamento, com sua própria dosagem e posologia.
-6. Um **paciente** pode possuir **nenhum, um ou vários convênios de saúde**; um convênio atende a muitos pacientes.
-7. Um **paciente** pode ter **zero ou mais internações** ao longo do tempo.
-8. Cada **internação** ocupa exatamente **um leito**; um leito pode ser ocupado por diversas internações ao longo do tempo (nunca simultaneamente).
-9. Todo **leito** pertence a **uma única unidade de saúde**.
+- **MySQL:** sistema de gerenciamento do banco de dados relacional.
+- **MySQL Workbench:** ferramenta utilizada para executar e administrar os comandos SQL.
+- **GitHub:** plataforma utilizada para armazenar e organizar os arquivos do projeto.
 
-### Processos principais (tarefas do sistema)
+## 5. Estrutura do repositório
 
-- Cadastro de pacientes, médicos e unidades de saúde;
-- Agendamento e registro de consultas;
-- Registro e consulta do histórico no prontuário eletrônico;
-- Emissão de prescrições médicas com múltiplos medicamentos;
-- Solicitação e registro de resultados de exames;
-- Gestão de convênios e planos de saúde vinculados aos pacientes;
-- Controle de internações e ocupação de leitos por unidade.
+O projeto está organizado da seguinte maneira:
 
----
+- `script-ddl.sql`: criação e evolução da estrutura do banco de dados, incluindo tabelas, atributos, chaves primárias e estrangeiras.
+- `script-dml.sql`: inserção, atualização e exclusão de registros.
+- `script-dql.sql`: consultas SQL, cruzamento de informações e elaboração de relatórios.
+- `modelagem/`: documentação da modelagem, diagramas e atividades anteriores.
+- `resultados/`: capturas de tela que demonstram a execução dos comandos no MySQL Workbench.
 
-## Estrutura do Repositório
+## 6. Linguagem SQL utilizada
 
-- `script-ddl.sql`: criação do schema `sistema_saude`, tabelas, tipos de dados, chaves primárias, chaves estrangeiras e restrições de integridade.
-- `script-dml.sql`: povoamento dos cenários de dados (`INSERT`), saneamento cadastral e financeiro (`UPDATE`) e expurgo respeitando dependências (`DELETE`).
-- `script-dql.sql`: consultas de investigação/auditoria e relatórios gerenciais com `JOIN` e funções de agregação (`COUNT`, `SUM`, `AVG`).
-- `modelagem/`: documentação do Modelo Entidade-Relacionamento (`MER.md`), diagramas (`der.png`, `der-hospital.png`) e a subpasta `atividades-anteriores/`.
-- `resultados/`: capturas de tela da execução no MySQL Workbench e documentação das evidências (`resultados/README.md`).
+O desenvolvimento utiliza três grupos principais de comandos SQL:
 
-## Ordem de Execução dos Scripts
+### DDL — Data Definition Language
 
-Execute os scripts na seguinte sequência no MySQL Workbench:
+Utilizado para criar e modificar a estrutura do banco de dados.
+
+Exemplos:
+- CREATE
+- ALTER
+- DROP
+
+### DML — Data Manipulation Language
+
+Utilizado para manipular os registros armazenados.
+
+Exemplos:
+- INSERT
+- UPDATE
+- DELETE
+
+### DQL — Data Query Language
+
+Utilizado para consultar e analisar os dados.
+
+Exemplos:
+- SELECT
+- WHERE
+- JOIN
+- GROUP BY
+- ORDER BY
+- COUNT
+- SUM
+- AVG
+
+## 7. Relatórios e consultas
+
+O projeto possui consultas destinadas à análise das informações cadastradas, incluindo:
+
+- Cruzamento de dados de pacientes, médicos, unidades e consultas.
+- Identificação de pacientes sem consultas registradas.
+- Indicadores de faturamento por convênio e unidade de saúde.
+
+Essas consultas demonstram como o banco de dados pode ser utilizado para obter informações e auxiliar na análise dos atendimentos.
+
+## 8. Ordem de execução
+
+Para executar o projeto no MySQL Workbench, deve-se seguir a sequência:
 
 1. `script-ddl.sql`
 2. `script-dml.sql`
 3. `script-dql.sql`
+
+É importante observar que o DDL contém comandos de evolução da estrutura. Caso o banco já tenha sido criado, esses comandos de alteração não devem ser executados novamente sem preparação adequada.
+
+## 9. Considerações finais
+
+O Sistema de Gestão de Saúde permitiu aplicar conhecimentos de modelagem e banco de dados relacionais, trabalhando com criação de tabelas, relacionamentos, chaves primárias, chaves estrangeiras, manipulação de registros e consultas SQL.
+
+O projeto demonstra a importância da organização dos dados para o gerenciamento de informações em uma instituição de saúde.
+
+---
+
+**Projeto acadêmico — Sistema de Gestão de Saúde (SGS).**
+
