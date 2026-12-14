@@ -1,164 +1,148 @@
-# Modelagem Conceitual — Sistema de Gestão de Saúde (SGS)
 
-## 1. Entidades
+# Modelagem do Banco de Dados — Sistema de Gestão de Saúde (SGS)
 
-| Entidade | Definição |
+## 1. Apresentação
+
+O Sistema de Gestão de Saúde (SGS) possui um banco de dados relacional desenvolvido em MySQL, com o objetivo de organizar informações de pacientes, médicos, unidades de saúde, especialidades, convênios, consultas e prontuários.
+
+A implementação atual é composta por oito tabelas relacionadas entre si por meio de chaves primárias e estrangeiras.
+
+## 2. Entidades implementadas
+
+| Entidade | Descrição |
 |---|---|
-| **Paciente** | Pessoa que recebe atendimento na rede de saúde (consultas, exames, internações). |
-| **Médico** | Profissional de saúde responsável por realizar consultas, prescrever medicamentos e solicitar exames. |
-| **Especialidade** | Área de atuação médica (ex: Cardiologia, Pediatria, Ortopedia) na qual um médico pode ser habilitado. |
-| **UnidadeSaude** | Estabelecimento da rede (hospital, UBS, clínica ou laboratório) onde ocorrem os atendimentos. |
-| **Consulta** | Registro de um atendimento médico agendado/realizado entre um paciente e um médico em uma unidade, em determinada data/hora. |
-| **Prontuário** | Registro clínico único e contínuo de um paciente, que concentra seu histórico de consultas. |
-| **Prescrição** | Documento emitido em uma consulta contendo os medicamentos indicados ao paciente. |
-| **ItemPrescrição** | Entidade associativa que representa cada medicamento dentro de uma prescrição, com sua dosagem e posologia específicas. |
-| **Medicamento** | Fármaco cadastrado no sistema que pode ser prescrito a pacientes. |
-| **Exame** | Procedimento diagnóstico solicitado em uma consulta, com resultado a ser registrado. |
-| **ConvenioSaude** | Plano/operadora de saúde ao qual um paciente pode estar vinculado. |
-| **Internação** | Registro de permanência de um paciente em um leito por um período, decorrente de um atendimento. |
-| **Leito** | Unidade física de acomodação de pacientes internados, pertencente a uma unidade de saúde. |
+| UnidadeSaude | Armazena informações das unidades de saúde, como nome, tipo, endereço e telefone. |
+| Especialidade | Armazena as especialidades médicas disponíveis no sistema. |
+| Convenio | Registra os convênios utilizados nos atendimentos. |
+| Paciente | Armazena os dados cadastrais dos pacientes. |
+| Medico | Registra os dados dos profissionais médicos e sua unidade de saúde. |
+| MedicoEspecialidade | Relaciona médicos às suas respectivas especialidades. |
+| Consulta | Registra os atendimentos realizados ou agendados entre pacientes e médicos. |
+| Prontuario | Armazena informações clínicas relacionadas a uma consulta. |
 
----
+## 3. Atributos das entidades
 
-## 2. Relacionamentos e Cardinalidades
+### 3.1 UnidadeSaude
+- id_unidade (PK)
+- nome
+- tipo
+- endereco
+- telefone
+- ativa
 
-1. **[Paciente] (1,1) `possui` (1,1) [Prontuário]**
-   Todo paciente possui exatamente um prontuário, e todo prontuário pertence a exatamente um paciente.
+### 3.2 Especialidade
+- id_especialidade (PK)
+- nome
+- descricao
+- duracao_padrao_min
+- ativa
 
-2. **[Prontuário] (1,1) `registra` (0,N) [Consulta]**
-   Um prontuário pode registrar nenhuma ou várias consultas ao longo do tempo; cada consulta pertence a um único prontuário.
+### 3.3 Convenio
+- id_convenio (PK)
+- nome
+- tipo
+- telefone_contato
+- ativo
 
-3. **[Médico] (1,1) `realiza` (0,N) [Consulta]**
-   Um médico pode realizar diversas consultas; cada consulta é realizada por um único médico.
+### 3.4 Paciente
+- id_paciente (PK)
+- nome
+- data_nascimento
+- telefone
+- email
+- endereco
+- data_cadastro
+- ativo
+- data_ultima_atualizacao
 
-4. **[UnidadeSaude] (1,1) `sedia` (0,N) [Consulta]**
-   Uma unidade de saúde sedia diversas consultas; cada consulta ocorre em uma única unidade.
+### 3.5 Medico
+- id_medico (PK)
+- nome
+- crm
+- telefone
+- email
+- id_unidade (FK)
+- ativo
 
-5. **[Médico] (0,N) `atua em` (0,N) [Especialidade]**
-   Um médico pode ter uma ou mais especialidades, e uma especialidade pode ser exercida por vários médicos (relacionamento N:N).
+### 3.6 MedicoEspecialidade
+- id_medico (PK, FK)
+- id_especialidade (PK, FK)
+- data_inicio
+- principal
+- observacao
 
-6. **[Médico] (0,N) `trabalha em` (0,N) [UnidadeSaude]**
-   Um médico pode atender em várias unidades de saúde, e uma unidade conta com vários médicos (relacionamento N:N).
+A chave primária é composta por id_medico e id_especialidade.
 
-7. **[Consulta] (1,1) `gera` (0,N) [Prescrição]**
-   Uma consulta pode gerar nenhuma, uma ou várias prescrições; cada prescrição está vinculada a uma única consulta.
+### 3.7 Consulta
+- id_consulta (PK)
+- id_paciente (FK)
+- id_medico (FK)
+- id_unidade (FK)
+- id_convenio (FK, permite NULL)
+- data_hora
+- status
+- motivo
+- valor_cobrado
+- observacao_cancelamento
 
-8. **[Prescrição] (1,1) `é composta por` (1,N) [ItemPrescrição]**
-   Toda prescrição possui pelo menos um item; cada item pertence a uma única prescrição.
+### 3.8 Prontuario
+- id_prontuario (PK)
+- id_consulta (FK)
+- data_registro
+- queixa_principal
+- diagnostico
+- conduta
+- observacoes
 
-9. **[ItemPrescrição] (0,N) `refere-se a` (1,1) [Medicamento]**
-   Cada item de prescrição refere-se a exatamente um medicamento; um medicamento pode aparecer em vários itens de diferentes prescrições.
+A coluna id_consulta possui restrição UNIQUE, permitindo no máximo um prontuário por consulta.
 
-10. **[Consulta] (1,1) `solicita` (0,N) [Exame]**
-    Uma consulta pode solicitar nenhum ou vários exames; cada exame solicitado está vinculado a uma única consulta.
+## 4. Relacionamentos e cardinalidades
 
-11. **[Paciente] (0,N) `adere a` (0,N) [ConvenioSaude]**
-    Um paciente pode não ter convênio, ter um ou possuir vários (ex: plano principal + odontológico); um convênio atende a muitos pacientes (relacionamento N:N — carrega os atributos `numero_carteirinha` e `data_adesao`).
+1. UnidadeSaude (1,N) Medico:
+   Uma unidade de saúde pode possuir vários médicos, enquanto cada médico está vinculado a uma unidade.
 
-12. **[Paciente] (1,1) `interna-se em` (0,N) [Internação]**
-    Um paciente pode ter nenhuma ou várias internações ao longo da vida; cada internação pertence a um único paciente.
+2. Medico (N,N) Especialidade:
+   Um médico pode possuir várias especialidades e uma especialidade pode estar associada a vários médicos. Esse relacionamento é implementado pela tabela MedicoEspecialidade.
 
-13. **[Leito] (1,1) `é ocupado em` (0,N) [Internação]**
-    Um leito pode ser ocupado por diversas internações ao longo do tempo (nunca simultaneamente); cada internação ocupa exatamente um leito.
+3. Paciente (1,N) Consulta:
+   Um paciente pode possuir várias consultas, enquanto cada consulta pertence a um único paciente.
 
-14. **[UnidadeSaude] (1,1) `possui` (0,N) [Leito]**
-    Uma unidade de saúde possui vários leitos; cada leito pertence a uma única unidade.
+4. Medico (1,N) Consulta:
+   Um médico pode realizar várias consultas, enquanto cada consulta está vinculada a um único médico.
 
----
+5. UnidadeSaude (1,N) Consulta:
+   Uma unidade de saúde pode registrar várias consultas, enquanto cada consulta está vinculada a uma unidade.
 
-## 3. Sugestão de Atributos
+6. Convenio (1,N) Consulta:
+   Um convênio pode estar associado a várias consultas. Cada consulta pode possuir um convênio ou não, pois o campo id_convenio permite NULL.
 
-### Paciente
-- **`cpf`** (PK)
-- `nome_completo`
-- `data_nascimento`
-- `sexo`
-- `telefone` — *multivalorado* (paciente pode ter mais de um contato)
-- `endereco` — *composto* (logradouro, número, bairro, cidade, UF, CEP)
-- `email`
-- `idade` — *derivado* (calculado a partir de `data_nascimento`)
+7. Consulta (1,0..1) Prontuario:
+   Uma consulta pode possuir nenhum ou um prontuário. Cada prontuário está obrigatoriamente vinculado a uma única consulta.
 
-### Médico
-- **`crm`** (PK)
-- `nome_completo`
-- `telefone` — *multivalorado*
-- `email`
+## 5. Chaves primárias e estrangeiras
 
-### Especialidade
-- **`id_especialidade`** (PK)
-- `nome_especialidade`
-- `descricao`
+As chaves primárias identificam exclusivamente os registros de cada tabela.
 
-### UnidadeSaude
-- **`id_unidade`** (PK)
-- `nome`
-- `tipo` (hospital, UBS, laboratório, clínica)
-- `endereco` — *composto*
-- `telefone`
+As chaves estrangeiras estabelecem os relacionamentos entre as tabelas e ajudam a garantir a integridade referencial.
 
-### Consulta
-- **`id_consulta`** (PK)
-- `data_hora`
-- `tipo_consulta` (rotina, emergência, retorno)
-- `status` (agendada, realizada, cancelada)
-- `crm_medico` (FK)
-- `id_prontuario` (FK)
-- `id_unidade` (FK)
+Principais relacionamentos implementados:
 
-### Prontuário
-- **`id_prontuario`** (PK)
-- `data_abertura`
-- `historico_clinico`
-- `cpf_paciente` (FK)
+- medico.id_unidade referencia unidade_saude.id_unidade.
+- medico_especialidade.id_medico referencia medico.id_medico.
+- medico_especialidade.id_especialidade referencia especialidade.id_especialidade.
+- consulta.id_paciente referencia paciente.id_paciente.
+- consulta.id_medico referencia medico.id_medico.
+- consulta.id_unidade referencia unidade_saude.id_unidade.
+- consulta.id_convenio referencia convenio.id_convenio.
+- prontuario.id_consulta referencia consulta.id_consulta.
 
-### Prescrição
-- **`id_prescricao`** (PK)
-- `data_emissao`
-- `validade` — *derivado* (`data_emissao` + prazo padrão)
-- `id_consulta` (FK)
+## 6. Observações sobre a implementação
 
-### ItemPrescrição
-- **`id_prescricao` + `id_medicamento`** (PK composta)
-- `dosagem`
-- `posologia` (frequência de uso)
-- `duracao_tratamento`
+A modelagem apresentada corresponde à estrutura efetivamente implementada no arquivo script-ddl.sql.
 
-### Medicamento
-- **`id_medicamento`** (PK)
-- `nome_comercial`
-- `principio_ativo`
-- `fabricante`
+O banco de dados possui oito tabelas, contemplando os principais cadastros e registros de atendimentos do Sistema de Gestão de Saúde.
 
-### Exame
-- **`id_exame`** (PK)
-- `tipo_exame`
-- `data_solicitacao`
-- `data_resultado`
-- `resultado`
-- `status` (pendente, concluído)
-- `id_consulta` (FK)
+O relacionamento entre paciente e prontuário ocorre indiretamente por meio da consulta. Dessa forma, cada prontuário registra informações clínicas de uma consulta específica.
 
-### ConvenioSaude
-- **`id_convenio`** (PK)
-- `nome_operadora`
-- `tipo_plano`
-- `telefone_contato`
-- *(atributos do relacionamento com Paciente: `numero_carteirinha`, `data_adesao`)*
-
-### Internação
-- **`id_internacao`** (PK)
-- `data_entrada`
-- `data_saida`
-- `motivo`
-- `tempo_internacao` — *derivado* (`data_saida` − `data_entrada`)
-- `cpf_paciente` (FK)
-- `id_leito` (FK)
-
-### Leito
-- **`id_leito`** (PK)
-- `numero_leito`
-- `tipo_leito` (enfermaria, UTI, isolamento)
-- `status` — *derivado* (ocupado/livre, conforme internação ativa)
-- `id_unidade` (FK)
-
+Os relacionamentos, atributos e restrições descritos nesta documentação refletem a implementação atual do banco de dados.
 
