@@ -1,74 +1,78 @@
 
 # Sistema de Gestão de Saúde (SGS)
 
-## 1. Sobre o projeto
+## Sobre o projeto
 
-O Sistema de Gestão de Saúde (SGS) é um projeto acadêmico desenvolvido utilizando o MySQL, com o objetivo de organizar informações relacionadas à administração de uma rede de saúde.
+O Sistema de Gestão de Saúde (SGS) é um projeto que desenvolvi para a atividade de Banco de Dados.
 
-O projeto aplica conceitos de banco de dados relacionais, modelagem de dados, criação de tabelas, relacionamentos, integridade referencial e manipulação de informações por meio dos comandos SQL.
+A ideia foi criar um banco de dados para organizar informações de uma rede de saúde, como pacientes, médicos, unidades de saúde, convênios, consultas e prontuários.
 
-## 2. Objetivo do sistema
+Durante o desenvolvimento, trabalhei com a criação das tabelas, os relacionamentos entre elas e os comandos SQL para inserir, atualizar, excluir e consultar informações.
 
-O sistema tem como objetivo organizar os dados de pacientes, médicos, especialidades, unidades de saúde, convênios, consultas e prontuários.
+## Objetivo do projeto
 
-A proposta é facilitar o armazenamento e a consulta dessas informações, permitindo que os dados estejam relacionados de maneira organizada dentro de um banco de dados relacional.
+O objetivo é facilitar a organização dos dados de uma instituição de saúde, deixando as informações separadas em tabelas e relacionadas entre si.
 
-## 3. Entidades implementadas
+Com isso, é possível consultar informações sobre os pacientes, médicos e atendimentos de maneira mais organizada.
+
+## Tabelas do banco de dados
 
 O banco de dados possui oito tabelas:
 
-1. **Unidade de Saúde:** armazena informações dos estabelecimentos de atendimento.
-2. **Especialidade:** registra as especialidades médicas.
-3. **Convênio:** armazena informações dos convênios.
-4. **Paciente:** registra os dados cadastrais dos pacientes.
-5. **Médico:** armazena informações dos profissionais de saúde.
-6. **Médico Especialidade:** estabelece a relação entre médicos e especialidades.
-7. **Consulta:** registra os atendimentos entre pacientes e médicos.
-8. **Prontuário:** armazena informações clínicas relacionadas às consultas.
+- **unidade_saude:** guarda as informações das unidades de saúde.
+- **especialidade:** registra as especialidades médicas.
+- **convenio:** armazena os dados dos convênios.
+- **paciente:** guarda os dados dos pacientes.
+- **medico:** registra as informações dos médicos.
+- **medico_especialidade:** relaciona os médicos com suas especialidades.
+- **consulta:** registra as consultas dos pacientes.
+- **prontuario:** armazena as informações clínicas relacionadas às consultas.
 
-## 4. Tecnologias e ferramentas
+## Ferramentas utilizadas
 
-- **MySQL:** sistema de gerenciamento do banco de dados relacional.
-- **MySQL Workbench:** ferramenta utilizada para executar e administrar os comandos SQL.
-- **GitHub:** plataforma utilizada para armazenar e organizar os arquivos do projeto.
+Durante o desenvolvimento, utilizei:
 
-## 5. Estrutura do repositório
+- **MySQL:** para criar e trabalhar com o banco de dados.
+- **MySQL Workbench:** para executar os comandos SQL e visualizar as tabelas.
+- **GitHub:** para guardar os arquivos e organizar o projeto.
 
-O projeto está organizado da seguinte maneira:
+## Organização dos arquivos
 
-- `script-ddl.sql`: criação e evolução da estrutura do banco de dados, incluindo tabelas, atributos, chaves primárias e estrangeiras.
-- `script-dml.sql`: inserção, atualização e exclusão de registros.
-- `script-dql.sql`: consultas SQL, cruzamento de informações e elaboração de relatórios.
-- `modelagem/`: documentação da modelagem, diagramas e atividades anteriores.
-- `resultados/`: capturas de tela que demonstram a execução dos comandos no MySQL Workbench.
+O repositório está organizado da seguinte forma:
 
-## 6. Linguagem SQL utilizada
+- `script-ddl.sql`: contém os comandos utilizados para criar as tabelas e fazer alterações na estrutura do banco.
+- `script-dml.sql`: contém os comandos para inserir, atualizar e excluir informações.
+- `script-dql.sql`: contém as consultas utilizadas para buscar informações e gerar relatórios.
+- `modelagem/`: possui os arquivos da modelagem do banco de dados e outras atividades.
+- `resultados/`: contém prints das execuções realizadas no MySQL Workbench.
 
-O desenvolvimento utiliza três grupos principais de comandos SQL:
+## Comandos SQL utilizados
 
-### DDL — Data Definition Language
+Durante o projeto, trabalhei com três partes principais do SQL:
 
-Utilizado para criar e modificar a estrutura do banco de dados.
+### DDL
 
-Exemplos:
+Utilizei para criar o banco, as tabelas e fazer alterações na estrutura.
+
+Alguns comandos:
 - CREATE
 - ALTER
 - DROP
 
-### DML — Data Manipulation Language
+### DML
 
-Utilizado para manipular os registros armazenados.
+Utilizei para trabalhar com os registros cadastrados no banco.
 
-Exemplos:
+Alguns comandos:
 - INSERT
 - UPDATE
 - DELETE
 
-### DQL — Data Query Language
+### DQL
 
-Utilizado para consultar e analisar os dados.
+Utilizei para fazer consultas e buscar informações nas tabelas.
 
-Exemplos:
+Alguns comandos:
 - SELECT
 - WHERE
 - JOIN
@@ -78,33 +82,28 @@ Exemplos:
 - SUM
 - AVG
 
-## 7. Relatórios e consultas
+## Consultas realizadas
 
-O projeto possui consultas destinadas à análise das informações cadastradas, incluindo:
+Também desenvolvi algumas consultas para testar o funcionamento do banco de dados e obter informações.
 
-- Cruzamento de dados de pacientes, médicos, unidades e consultas.
-- Identificação de pacientes sem consultas registradas.
-- Indicadores de faturamento por convênio e unidade de saúde.
+Entre elas estão:
 
-Essas consultas demonstram como o banco de dados pode ser utilizado para obter informações e auxiliar na análise dos atendimentos.
+- Consulta que reúne informações de pacientes, médicos, unidades e convênios.
+- Consulta para identificar pacientes que ainda não possuem consultas registradas.
+- Relatório com informações de faturamento por convênio e unidade de saúde.
 
-## 8. Ordem de execução
+## Ordem de execução
 
-Para executar o projeto no MySQL Workbench, deve-se seguir a sequência:
+Para executar os arquivos no MySQL Workbench, a sequência utilizada é:
 
 1. `script-ddl.sql`
 2. `script-dml.sql`
 3. `script-dql.sql`
 
-É importante observar que o DDL contém comandos de evolução da estrutura. Caso o banco já tenha sido criado, esses comandos de alteração não devem ser executados novamente sem preparação adequada.
+Observação: caso o banco já esteja criado, é necessário verificar quais comandos do DDL já foram executados antes de executar novamente as alterações.
 
-## 9. Considerações finais
+## Considerações finais
 
-O Sistema de Gestão de Saúde permitiu aplicar conhecimentos de modelagem e banco de dados relacionais, trabalhando com criação de tabelas, relacionamentos, chaves primárias, chaves estrangeiras, manipulação de registros e consultas SQL.
+Com esse projeto, consegui praticar os conteúdos estudados na disciplina de Banco de Dados, principalmente a criação de tabelas, os relacionamentos, as chaves primárias e estrangeiras e os comandos SQL.
 
-O projeto demonstra a importância da organização dos dados para o gerenciamento de informações em uma instituição de saúde.
-
----
-
-**Projeto acadêmico — Sistema de Gestão de Saúde (SGS).**
-
+Também pude entender melhor como organizar informações em um banco de dados e como realizar consultas para encontrar os dados cadastrados.
