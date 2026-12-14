@@ -1,148 +1,80 @@
 
 # Modelagem do Banco de Dados — Sistema de Gestão de Saúde (SGS)
 
-## 1. Apresentação
+## 1. Sobre a modelagem
 
-O Sistema de Gestão de Saúde (SGS) possui um banco de dados relacional desenvolvido em MySQL, com o objetivo de organizar informações de pacientes, médicos, unidades de saúde, especialidades, convênios, consultas e prontuários.
+Nesta parte do projeto, organizei as informações que seriam utilizadas no Sistema de Gestão de Saúde.
 
-A implementação atual é composta por oito tabelas relacionadas entre si por meio de chaves primárias e estrangeiras.
+A ideia foi separar os dados em tabelas para facilitar o armazenamento e evitar que todas as informações ficassem misturadas em um único lugar.
 
-## 2. Entidades implementadas
+O banco foi desenvolvido no MySQL e atualmente possui oito tabelas, que se relacionam para organizar os dados dos pacientes, médicos, consultas e outras informações da rede de saúde.
 
-| Entidade | Descrição |
-|---|---|
-| UnidadeSaude | Armazena informações das unidades de saúde, como nome, tipo, endereço e telefone. |
-| Especialidade | Armazena as especialidades médicas disponíveis no sistema. |
-| Convenio | Registra os convênios utilizados nos atendimentos. |
-| Paciente | Armazena os dados cadastrais dos pacientes. |
-| Medico | Registra os dados dos profissionais médicos e sua unidade de saúde. |
-| MedicoEspecialidade | Relaciona médicos às suas respectivas especialidades. |
-| Consulta | Registra os atendimentos realizados ou agendados entre pacientes e médicos. |
-| Prontuario | Armazena informações clínicas relacionadas a uma consulta. |
+## 2. Tabelas do projeto
 
-## 3. Atributos das entidades
+O banco de dados possui as seguintes tabelas:
 
-### 3.1 UnidadeSaude
-- id_unidade (PK)
-- nome
-- tipo
-- endereco
-- telefone
-- ativa
+### 2.1 Unidade de Saúde
+Guarda as informações das unidades de saúde, como nome, tipo, endereço e telefone.
 
-### 3.2 Especialidade
-- id_especialidade (PK)
-- nome
-- descricao
-- duracao_padrao_min
-- ativa
+### 2.2 Especialidade
+Armazena as especialidades médicas disponíveis, como as áreas de atuação dos médicos.
 
-### 3.3 Convenio
-- id_convenio (PK)
-- nome
-- tipo
-- telefone_contato
-- ativo
+### 2.3 Convênio
+Guarda os dados dos convênios utilizados nos atendimentos.
 
-### 3.4 Paciente
-- id_paciente (PK)
-- nome
-- data_nascimento
-- telefone
-- email
-- endereco
-- data_cadastro
-- ativo
-- data_ultima_atualizacao
+### 2.4 Paciente
+Armazena os dados dos pacientes, como nome, data de nascimento, telefone, e-mail e endereço.
 
-### 3.5 Medico
-- id_medico (PK)
-- nome
-- crm
-- telefone
-- email
-- id_unidade (FK)
-- ativo
+### 2.5 Médico
+Registra as informações dos médicos, como nome, CRM, telefone, e-mail e a unidade de saúde em que trabalham.
 
-### 3.6 MedicoEspecialidade
-- id_medico (PK, FK)
-- id_especialidade (PK, FK)
-- data_inicio
-- principal
-- observacao
+### 2.6 Médico Especialidade
+Essa tabela faz a ligação entre os médicos e as especialidades. Ela permite que um médico tenha mais de uma especialidade e que uma especialidade esteja relacionada a vários médicos.
 
-A chave primária é composta por id_medico e id_especialidade.
+### 2.7 Consulta
+Registra os atendimentos realizados ou agendados, relacionando o paciente, o médico, a unidade de saúde e o convênio, quando houver.
 
-### 3.7 Consulta
-- id_consulta (PK)
-- id_paciente (FK)
-- id_medico (FK)
-- id_unidade (FK)
-- id_convenio (FK, permite NULL)
-- data_hora
-- status
-- motivo
-- valor_cobrado
-- observacao_cancelamento
+### 2.8 Prontuário
+Armazena as informações clínicas relacionadas a uma consulta, como diagnóstico, queixa principal, conduta e observações.
 
-### 3.8 Prontuario
-- id_prontuario (PK)
-- id_consulta (FK)
-- data_registro
-- queixa_principal
-- diagnostico
-- conduta
-- observacoes
+## 3. Relacionamentos entre as tabelas
 
-A coluna id_consulta possui restrição UNIQUE, permitindo no máximo um prontuário por consulta.
+Durante a criação do banco, utilizei relacionamentos para conectar as informações das diferentes tabelas.
 
-## 4. Relacionamentos e cardinalidades
+Os principais relacionamentos são:
 
-1. UnidadeSaude (1,N) Medico:
-   Uma unidade de saúde pode possuir vários médicos, enquanto cada médico está vinculado a uma unidade.
+- Uma unidade de saúde pode ter vários médicos.
+- Um médico pode possuir várias especialidades, e uma especialidade pode estar relacionada a vários médicos.
+- Um paciente pode realizar várias consultas.
+- Um médico pode realizar várias consultas.
+- Uma unidade de saúde pode registrar várias consultas.
+- Um convênio pode estar relacionado a várias consultas. Também existem consultas sem convênio.
+- Uma consulta pode ter um prontuário, mas também pode não possuir nenhum.
 
-2. Medico (N,N) Especialidade:
-   Um médico pode possuir várias especialidades e uma especialidade pode estar associada a vários médicos. Esse relacionamento é implementado pela tabela MedicoEspecialidade.
+Esses relacionamentos permitem que as informações sejam conectadas e consultadas sem precisar repetir todos os dados em cada tabela.
 
-3. Paciente (1,N) Consulta:
-   Um paciente pode possuir várias consultas, enquanto cada consulta pertence a um único paciente.
+## 4. Chaves primárias e estrangeiras
 
-4. Medico (1,N) Consulta:
-   Um médico pode realizar várias consultas, enquanto cada consulta está vinculada a um único médico.
+No projeto, utilizei chaves primárias e estrangeiras para organizar e relacionar os registros.
 
-5. UnidadeSaude (1,N) Consulta:
-   Uma unidade de saúde pode registrar várias consultas, enquanto cada consulta está vinculada a uma unidade.
+A chave primária (PK) serve para identificar cada registro de uma tabela. Por exemplo, o `id_paciente` identifica cada paciente cadastrado.
 
-6. Convenio (1,N) Consulta:
-   Um convênio pode estar associado a várias consultas. Cada consulta pode possuir um convênio ou não, pois o campo id_convenio permite NULL.
+A chave estrangeira (FK) é utilizada para relacionar uma tabela com outra. Por exemplo, na tabela consulta, o `id_paciente` indica a qual paciente aquele atendimento pertence.
 
-7. Consulta (1,0..1) Prontuario:
-   Uma consulta pode possuir nenhum ou um prontuário. Cada prontuário está obrigatoriamente vinculado a uma única consulta.
+Também utilizei uma chave primária composta na tabela `medico_especialidade`, formada pelos campos `id_medico` e `id_especialidade`.
 
-## 5. Chaves primárias e estrangeiras
+## 5. Como ficou a modelagem
 
-As chaves primárias identificam exclusivamente os registros de cada tabela.
+A modelagem foi organizada de acordo com as oito tabelas que foram criadas no banco de dados.
 
-As chaves estrangeiras estabelecem os relacionamentos entre as tabelas e ajudam a garantir a integridade referencial.
+Cada tabela possui uma função específica e os relacionamentos permitem conectar os dados de pacientes, médicos, unidades, especialidades, convênios, consultas e prontuários.
 
-Principais relacionamentos implementados:
+O prontuário está ligado diretamente à consulta. Dessa forma, as informações clínicas ficam relacionadas ao atendimento correspondente.
 
-- medico.id_unidade referencia unidade_saude.id_unidade.
-- medico_especialidade.id_medico referencia medico.id_medico.
-- medico_especialidade.id_especialidade referencia especialidade.id_especialidade.
-- consulta.id_paciente referencia paciente.id_paciente.
-- consulta.id_medico referencia medico.id_medico.
-- consulta.id_unidade referencia unidade_saude.id_unidade.
-- consulta.id_convenio referencia convenio.id_convenio.
-- prontuario.id_consulta referencia consulta.id_consulta.
+## 6. Considerações finais
 
-## 6. Observações sobre a implementação
+A criação da modelagem foi uma parte importante do projeto, pois ajudou a organizar as informações antes e durante a implementação do banco de dados.
 
-A modelagem apresentada corresponde à estrutura efetivamente implementada no arquivo script-ddl.sql.
+Com ela, consegui entender melhor como as tabelas se relacionam e como utilizar as chaves primárias e estrangeiras para manter os dados organizados.
 
-O banco de dados possui oito tabelas, contemplando os principais cadastros e registros de atendimentos do Sistema de Gestão de Saúde.
-
-O relacionamento entre paciente e prontuário ocorre indiretamente por meio da consulta. Dessa forma, cada prontuário registra informações clínicas de uma consulta específica.
-
-Os relacionamentos, atributos e restrições descritos nesta documentação refletem a implementação atual do banco de dados.
-
+A estrutura apresentada corresponde às oito tabelas implementadas atualmente no Sistema de Gestão de Saúde.
