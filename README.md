@@ -18,9 +18,11 @@ O Sistema de Gestão de Saúde (SGS) é um sistema de gerenciamento de cadastros
 
 ## DIAGRAMA ENTIDADE E RELACIONAMENTO
 
-![Diagrama Entidade e Relacionamento](DIAGRAMA%20ENTIDADE%20E%20RELACIONAMENTO.jpeg)
+<img width="992" height="1020" alt="DIAGRAMA ENTIDADE E RELACIONAMENTO" src="https://github.com/user-attachments/assets/1ee19ab2-5e9f-4bba-b252-7868f897de38" />
+
 
 ## DIAGRAMA RELACIONAL
 
-![Diagrama Relacional](Diagrama%20ER%20de%20Sistema%20de%20Saúde.png)
+<img width="1214" height="1296" alt="Diagrama ER de Sistema de Saúde" src="https://github.com/user-attachments/assets/9902875f-bc5f-474d-ab80-21972edf3878" />
+
 
